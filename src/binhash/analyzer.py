@@ -54,7 +54,7 @@ def identify_format(data: bytes) -> str:
             return "ELF (invalid class)"
         bits = 32 if data[4] == 1 else 64
         endian = {1: "little-endian", 2: "big-endian"}.get(data[5], "unknown byte order")
-        return "ELF%d %s" % (bits, endian)
+        return f"ELF{bits} {endian}"
     if data.startswith(b"MZ"):
         if len(data) < 64:
             return "MZ (truncated DOS header)"
@@ -71,7 +71,7 @@ def identify_format(data: bytes) -> str:
             return "PE32"
         if magic == 0x20B:
             return "PE32+"
-        return "PE (unknown optional-header magic 0x%x)" % magic
+        return f"PE (unknown optional-header magic 0x{magic:x})"
     return "raw/unknown"
 
 
@@ -168,8 +168,7 @@ def analyze_bytes(
             PackerIndicator(
                 "high-entropy content",
                 None,
-                "%.1f%% of sampled windows reach %.3f bits/byte; compression or encryption can look similar."
-                % (high_fraction * 100.0, high_entropy_threshold),
+                f"{high_fraction * 100.0:.1f}% of sampled windows reach {high_entropy_threshold:.3f} bits/byte; compression or encryption can look similar.",
             )
         )
     return AnalysisReport(

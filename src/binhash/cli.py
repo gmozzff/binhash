@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from . import __version__
 from .analyzer import analyze_bytes
@@ -15,18 +15,17 @@ from .models import AnalysisReport
 
 def format_text(report: AnalysisReport) -> str:
     lines = [
-        "binhash %s :: %s :: %d bytes" % (__version__, report.detected_format, report.file_size),
+        f"binhash {__version__} :: {report.detected_format} :: {report.file_size} bytes",
         "SHA-256: " + report.sha256,
-        "Crypto signatures: %d" % len(report.crypto_signatures),
+        f"Crypto signatures: {len(report.crypto_signatures)}",
     ]
     if report.crypto_signatures:
         for hit in report.crypto_signatures:
-            lines.append("  %s  %s (%d bytes)" % (hex(hit.offset), hit.name, hit.size))
+            lines.append(f"  {hex(hit.offset)}  {hit.name} ({hit.size} bytes)")
     else:
         lines.append("  none recognized")
     lines.append(
-        "Entropy windows: %d sampled / %d total (threshold %.3f bits/byte, %.1f%% high)"
-        % (
+        "Entropy windows: {} sampled / {} total (threshold {:.3f} bits/byte, {:.1f}% high)".format(
             len(report.entropy_windows),
             report.total_entropy_windows,
             report.high_entropy_threshold,
@@ -34,12 +33,12 @@ def format_text(report: AnalysisReport) -> str:
         )
     )
     for window in report.entropy_windows:
-        lines.append("  %s  %d bytes  %.6f bits/byte" % (hex(window.offset), window.size, window.shannon_bits_per_byte))
-    lines.append("Packer indicators: %d (heuristic)" % len(report.packer_indicators))
+        lines.append(f"  {hex(window.offset)}  {window.size} bytes  {window.shannon_bits_per_byte:.6f} bits/byte")
+    lines.append(f"Packer indicators: {len(report.packer_indicators)} (heuristic)")
     if report.packer_indicators:
         for indicator in report.packer_indicators:
             offset = "n/a" if indicator.offset is None else hex(indicator.offset)
-            lines.append("  %s  %s  %s" % (offset, indicator.name, indicator.detail))
+            lines.append(f"  {offset}  {indicator.name}  {indicator.detail}")
     else:
         lines.append("  none recognized")
     return "\n".join(lines)
@@ -92,6 +91,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(rendered)
     except (OSError, ValueError) as exc:
-        print("binhash: error: %s" % exc, file=sys.stderr)
+        print(f"binhash: error: {exc}", file=sys.stderr)
         return 1
     return 0

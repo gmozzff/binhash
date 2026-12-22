@@ -25,12 +25,7 @@ def format_text(report: AnalysisReport) -> str:
     else:
         lines.append("  none recognized")
     lines.append(
-        "Entropy windows: {} sampled / {} total (threshold {:.3f} bits/byte, {:.1f}% high)".format(
-            len(report.entropy_windows),
-            report.total_entropy_windows,
-            report.high_entropy_threshold,
-            report.high_entropy_fraction * 100.0,
-        )
+        f"Entropy windows: {len(report.entropy_windows)} sampled / {report.total_entropy_windows} total (threshold {report.high_entropy_threshold:.3f} bits/byte, {report.high_entropy_fraction * 100.0:.1f}% high)"
     )
     for window in report.entropy_windows:
         lines.append(f"  {hex(window.offset)}  {window.size} bytes  {window.shannon_bits_per_byte:.6f} bits/byte")

@@ -1,0 +1,17 @@
+name: Feature request
+description: Propose a practical static signature or output improvement.
+title: "feature: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Analysis use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior, signature source, and false-positive limits
+    validations:
+      required: true

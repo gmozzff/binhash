@@ -1,12 +1,11 @@
 # Changelog
 
-All notable changes to this project are documented here.
+## v0.2.0 (2026-12-23)
 
-## [0.1.0] - 2026-12-22
+- Added AES inverse S-box, MD5/SHA-512 IVs, Salsa20 128-bit constants, and Base64 standard/URL-safe alphabet detection.
+- Added contiguous high-entropy region coalescing (high_entropy_regions).
+- Added --format markdown output and multi-file/directory --recursive batch scanning.
 
-### Added
+## v0.1.0
 
-- ELF/PE/raw format identification and SHA-256 file fingerprints.
-- AES, SHA-256, CRC32, RC4 initializer, and ChaCha20 constant signatures.
-- Sampled sliding Shannon entropy and heuristic packer indicators.
-- Text/JSON CLI, malformed-input edge coverage, and open-source repository scaffolding.
+- Initial release.

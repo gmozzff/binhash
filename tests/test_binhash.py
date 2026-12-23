@@ -74,6 +74,44 @@ class TestAnalyzer(unittest.TestCase):
         self.assertIn("validate", marker.detail)
 
 
+    def test_expanded_crypto_and_encoding_signatures(self) -> None:
+        from binhash.analyzer import (
+            AES_INV_SBOX,
+            BASE64_STD_ALPHABET,
+            BASE64_URL_ALPHABET,
+            MD5_LE,
+            SHA512_BE,
+        )
+
+        payload = (
+            b"hdr"
+            + AES_INV_SBOX
+            + MD5_LE
+            + SHA512_BE
+            + b"expand 16-byte k"
+            + BASE64_STD_ALPHABET
+            + BASE64_URL_ALPHABET
+        )
+        report = analyze_bytes(payload, window_size=128, step_size=64, max_windows=10)
+        names = {hit.name for hit in report.crypto_signatures}
+        self.assertIn("AES inverse S-box", names)
+        self.assertIn("MD5 IV (little-endian words)", names)
+        self.assertIn("SHA-512 IV (big-endian words)", names)
+        self.assertIn("Salsa20 128-bit constants", names)
+        self.assertIn("Base64 standard alphabet", names)
+        self.assertIn("Base64 URL-safe alphabet", names)
+
+    def test_high_entropy_region_coalescing(self) -> None:
+        high_block = bytes(range(256)) * 2
+        low_block = b"A" * 1024
+        payload = low_block + high_block + low_block + high_block
+        report = analyze_bytes(payload, window_size=256, step_size=256, max_windows=64, high_entropy_threshold=7.2)
+        self.assertEqual(len(report.high_entropy_regions), 2)
+        first, second = report.high_entropy_regions
+        self.assertEqual((first.offset, first.size, first.window_count), (1024, 512, 2))
+        self.assertEqual((second.offset, second.size, second.window_count), (2560, 512, 2))
+        self.assertEqual(first.peak_entropy, 8.0)
+
 class TestCLI(unittest.TestCase):
     def test_json_output_and_output_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -174,5 +174,35 @@ class TestCLI(unittest.TestCase):
             self.assertEqual(json.loads(result.stdout)["packer_indicators"][0]["name"], "UPX marker")
 
 
+    def test_markdown_output_and_batch_recursive_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root_dir = Path(tmp) / "samples"
+            nested_dir = root_dir / "nested"
+            nested_dir.mkdir(parents=True)
+            sample_a = root_dir / "a.bin"
+            sample_b = nested_dir / "b.bin"
+            sample_a.write_bytes(AES_SBOX + bytes(range(256)) * 4)
+            sample_b.write_bytes(b"UPX!" + b"A" * 512)
+
+            md_stdout = io.StringIO()
+            with redirect_stdout(md_stdout):
+                self.assertEqual(main([str(sample_a), "--format", "markdown", "--window-size", "256"]), 0)
+            md_text = md_stdout.getvalue()
+            self.assertIn("## Crypto Signatures", md_text)
+            self.assertIn("AES S-box", md_text)
+            self.assertIn("## High-Entropy Regions", md_text)
+
+            batch_json = io.StringIO()
+            with redirect_stdout(batch_json):
+                self.assertEqual(main([str(root_dir), "--recursive", "--format", "json"]), 0)
+            parsed = json.loads(batch_json.getvalue())
+            self.assertEqual(parsed["count"], 2)
+            self.assertEqual(len(parsed["reports"]), 2)
+
+            batch_md = io.StringIO()
+            with redirect_stdout(batch_md):
+                self.assertEqual(main([str(root_dir), "--recursive", "--format", "markdown"]), 0)
+            self.assertIn("Batch Report (2 files)", batch_md.getvalue())
+
 if __name__ == "__main__":
     unittest.main()

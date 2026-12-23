@@ -14,6 +14,15 @@ class EntropyWindow:
 
 
 @dataclass(frozen=True)
+class EntropyRegion:
+    offset: int
+    size: int
+    peak_entropy: float
+    mean_entropy: float
+    window_count: int
+
+
+@dataclass(frozen=True)
 class SignatureHit:
     name: str
     offset: int
@@ -39,6 +48,7 @@ class AnalysisReport:
     high_entropy_threshold: float
     high_entropy_fraction: float
     packer_indicators: tuple[PackerIndicator, ...]
+    high_entropy_regions: tuple[EntropyRegion, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
